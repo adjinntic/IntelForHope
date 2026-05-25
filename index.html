@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Intelligence Briefing | Charleston Tech Week</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Config for "Neural Expressive" Theme -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            900: '#050507',
+                            800: '#0a0a0f',
+                            700: '#14141d',
+                            600: '#222230',
+                        },
+                        neural: {
+                            blue: '#3b82f6',
+                            purple: '#8b5cf6',
+                            teal: '#14b8a6',
+                            rose: '#f43f5e',
+                            amber: '#f59e0b'
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                        'mesh': 'radial-gradient(at 40% 20%, hsla(250,100%,74%,0.1) 0px, transparent 50%), radial-gradient(at 80% 0%, hsla(189,100%,56%,0.1) 0px, transparent 50%), radial-gradient(at 0% 50%, hsla(355,100%,93%,0.05) 0px, transparent 50%)',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Styles & Utilities */
+        body {
+            background-color: #050507;
+            color: #e2e8f0;
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(20, 20, 29, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-panel:hover {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 20, 29, 0.6);
+        }
+
+        /* Text Gradients */
+        .text-gradient {
+            background: linear-gradient(to right, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .text-gradient-rose {
+            background: linear-gradient(to right, #fb7185, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Scroll Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Subtle Grid Background */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050507;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="bg-mesh bg-grid min-h-screen selection:bg-neural-purple selection:text-white">
+
+    <!-- Ambient Background Glows -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-neural-blue/10 blur-[120px] animate-pulse-slow"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-neural-purple/10 blur-[120px] animate-pulse-slow" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Navigation / Header -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/5 py-4 px-6 md:px-12 flex justify-between items-center transition-all duration-300" id="navbar">
+        <div class="flex items-center gap-3">
+            <i data-lucide="hexagon" class="text-neural-blue animate-pulse-slow"></i>
+            <span class="font-mono text-xs tracking-widest text-slate-400 uppercase">SYS_INTEL_REQ // DIG_SOUTH</span>
+        </div>
+        <div class="hidden md:flex gap-6 text-sm font-medium text-slate-400">
+            <a href="#assessment" class="hover:text-white transition-colors">Assessment</a>
+            <a href="#events" class="hover:text-white transition-colors">Priority Events</a>
+            <a href="#capital" class="hover:text-white transition-colors">Capital Map</a>
+            <a href="#protocol" class="hover:text-white transition-colors">Protocol</a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-6 pt-32 pb-24">
+        
+        <!-- Hero Section -->
+        <header class="mb-24 reveal text-center md:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neural-blue/10 border border-neural-blue/20 text-neural-blue text-xs font-mono uppercase tracking-wider mb-6">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+                Encrypted Briefing
+            </div>
+            <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-6 leading-tight">
+                Field Intelligence <br />
+                <span class="text-gradient">Charleston Tech Week</span>
+            </h1>
+            
+            <div class="flex flex-col md:flex-row gap-6 mt-8 glass-panel p-6 rounded-2xl md:items-center">
+                <div class="flex-1">
+                    <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">Target Profile</p>
+                    <p class="text-lg font-medium text-slate-200">Early-Stage Founder</p>
+                </div>
+                <div class="hidden md:block w-px h-12 bg-white/10"></div>
+                <div class="flex-[2]">
+                    <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">Vertical Focus</p>
+                    <p class="text-lg font-medium text-neural-teal">Career & Education Opportunity-Matching</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- I. Situation Assessment -->
+        <section id="assessment" class="mb-24 reveal">
+            <h2 class="text-2xl font-semibold mb-8 flex items-center gap-3 border-b border-white/5 pb-4">
+                <span class="text-neural-purple">I.</span> Situation Assessment
+            </h2>
+            
+            <p class="text-slate-300 text-lg leading-relaxed mb-8">
+                This briefing is designed for a founder at the <strong class="text-white">pre-launch or early MVP stage</strong> of a career coaching/life coaching-adjacent application connecting people with education, work, and assistance opportunities. The application has novel matching mechanics occupying the intersection of <span class="text-neural-teal bg-neural-teal/10 px-2 py-0.5 rounded">EdTech</span>, <span class="text-neural-blue bg-neural-blue/10 px-2 py-0.5 rounded">WorkTech</span>, <span class="text-neural-purple bg-neural-purple/10 px-2 py-0.5 rounded">social impact tech</span>, and <span class="text-rose-400 bg-rose-400/10 px-2 py-0.5 rounded">agentic AI</span>.
+            </p>
+
+            <div class="relative glass-panel p-8 rounded-2xl border-l-4 border-l-neural-purple overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <i data-lucide="quote" class="w-24 h-24 text-neural-purple"></i>
+                </div>
+                <h3 class="text-sm font-mono text-neural-purple uppercase tracking-widest mb-3">The Honest Strategic Framing</h3>
+                <p class="text-xl font-medium leading-relaxed text-slate-200 relative z-10">
+                    At this stage, the primary ROI of attending Charleston Tech Week and DIG SOUTH is <strong class="text-white border-b-2 border-neural-rose">not fundraising</strong> — it is market intelligence, relationship seeding, and ecosystem orientation.
+                </p>
+                <p class="text-slate-400 mt-4 relative z-10">
+                    The funding opportunities here should be treated as <em>upside optionality</em>. The founder who arrives intending to deeply understand the market, identify 2-3 high-quality relationships, and surface unexpected adjacent partnership opportunities will leave transformed. <strong class="text-neural-teal">Warm introductions can happen organically</strong> if the product story is clean.
+                </p>
+            </div>
+        </section>
+
+        <!-- II. Market Context -->
+        <section class="mb-24 reveal">
+            <h2 class="text-2xl font-semibold mb-8 flex items-center gap-3 border-b border-white/5 pb-4">
+                <span class="text-neural-purple">II.</span> Market Context: Why This Category Is Timely
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-panel p-6 rounded-2xl hover:-translate-y-1 transition-transform duration-300">
+                    <div class="w-10 h-10 rounded-full bg-neural-blue/20 flex items-center justify-center mb-4 text-neural-blue">
+                        <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-white mb-2">Market Growth</h3>
+                    <p class="text-slate-400 text-sm">Global EdTech market reached <strong class="text-slate-200">$189.15B</strong> in 2025 and is projected to hit <strong class="text-slate-200">$214.58B</strong> in 2026. Growth is concentrated in Job-Aligned Workforce Upskilling.</p>
+                </div>
+
+                <div class="glass-panel p-6 rounded-2xl hover:-translate-y-1 transition-transform duration-300">
+                    <div class="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center mb-4 text-rose-400">
+                        <i data-lucide="target" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-white mb-2">The "Efficacy Reckoning"</h3>
+                    <p class="text-slate-400 text-sm">Investors now require <strong class="text-slate-200">measurable, demonstrable outcomes</strong> (skill acquisition, job placement). The founder must think NOW about her outcomes story.</p>
+                </div>
+
+                <div class="glass-panel p-6 rounded-2xl hover:-translate-y-1 transition-transform duration-300">
+                    <div class="w-10 h-10 rounded-full bg-neural-teal/20 flex items-center justify-center mb-4 text-neural-teal">
+                        <i data-lucide="briefcase" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-white mb-2">Strategic Alignment</h3>
+                    <p class="text-slate-400 text-sm">LinkedIn's <strong class="text-slate-200">Future of Work Fund</strong> explicitly targets organizations "using AI innovation to expand economic opportunity" — a direct description of this app.</p>
+                </div>
+
+                <div class="glass-panel p-6 rounded-2xl hover:-translate-y-1 transition-transform duration-300">
+                    <div class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center mb-4 text-amber-400">
+                        <i data-lucide="coins" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-white mb-2">Capital Strategy</h3>
+                    <p class="text-slate-400 text-sm">Non-dilutive capital (grants, fellowships) is considered a <strong class="text-slate-200">"strategic runway extender"</strong> by experienced investors, not just a fallback.</p>
+                </div>
+            </div>
+            
+            <div class="mt-8 p-4 rounded-xl bg-neural-blue/5 border border-neural-blue/20 text-center">
+                <span class="text-neural-blue font-semibold">Bottom line:</span> Pitch must center on <em>outcomes and impact evidence</em>, not just features.
+            </div>
+        </section>
+
+        <!-- III. Strategic Framework -->
+        <section class="mb-24 reveal">
+            <h2 class="text-2xl font-semibold mb-8 flex items-center gap-3 border-b border-white/5 pb-4">
+                <span class="text-neural-purple">III.</span> Strategic Framework: Modes of Attending
+            </h2>
+            <p class="text-slate-300 mb-8">Do NOT try to raise money at the event. Bring a one-pager and digital pitch deck, but don't lead with it. <br><strong class="font-mono text-neural-teal text-sm bg-neural-teal/10 px-3 py-1 rounded-md inline-block mt-3">SEQUENCE: Connection → Story → Follow-up → Pitch</strong></p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Intelligence Mode -->
+                <div class="glass-panel p-8 rounded-2xl border-t-2 border-t-neural-purple relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-neural-purple/10 rounded-full blur-[50px] -mr-10 -mt-10 group-hover:bg-neural-purple/20 transition-all"></div>
+                    <div class="flex items-center gap-3 mb-4 relative z-10">
+                        <i data-lucide="radar" class="text-neural-purple"></i>
+                        <h3 class="text-xl font-bold text-white">Intelligence Mode</h3>
+                    </div>
+                    <ul class="space-y-4 relative z-10">
+                        <li class="flex flex-col">
+                            <span class="text-xs text-slate-500 uppercase font-mono">Goal</span>
+                            <span class="text-slate-300">Survey landscape, identify competitors, understand investor theses.</span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="text-xs text-slate-500 uppercase font-mono">Posture</span>
+                            <span class="text-slate-300">Curious, listening, asking questions.</span>
+                        </li>
+                        <li class="flex flex-col mt-2 p-3 bg-white/5 rounded-lg border border-white/10">
+                            <span class="text-xs text-neural-purple uppercase font-mono mb-1">Success Metric</span>
+                            <span class="text-sm font-medium text-white italic">"I know who the 5 key players in my space are and what they're building."</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Relationship Seeding -->
+                <div class="glass-panel p-8 rounded-2xl border-t-2 border-t-neural-teal relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-neural-teal/10 rounded-full blur-[50px] -mr-10 -mt-10 group-hover:bg-neural-teal/20 transition-all"></div>
+                    <div class="flex items-center gap-3 mb-4 relative z-10">
+                        <i data-lucide="network" class="text-neural-teal"></i>
+                        <h3 class="text-xl font-bold text-white">Relationship Seeding</h3>
+                    </div>
+                    <ul class="space-y-4 relative z-10">
+                        <li class="flex flex-col">
+                            <span class="text-xs text-slate-500 uppercase font-mono">Goal</span>
+                            <span class="text-slate-300">Plant seeds with 3–5 high-quality contacts (investors, advisors, partners).</span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="text-xs text-slate-500 uppercase font-mono">Posture</span>
+                            <span class="text-slate-300">Authentic, story-driven, non-transactional.</span>
+                        </li>
+                        <li class="flex flex-col mt-2 p-3 bg-white/5 rounded-lg border border-white/10">
+                            <span class="text-xs text-neural-teal uppercase font-mono mb-1">Success Metric</span>
+                            <span class="text-sm font-medium text-white italic">"I have 3 follow-up meetings scheduled and a warm intro to one investor."</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- IV. Priority Events -->
+        <section id="events" class="mb-24 reveal">
+            <h2 class="text-2xl font-semibold mb-8 flex items-center gap-3 border-b border-white/5 pb-4">
+                <span class="text-neural-purple">IV.</span> Priority Events
+            </h2>
+
+            <!-- Tier 1 -->
+            <div class="mb-12">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="relative flex h-4 w-4">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-4 w-4 bg-rose-500"></span>
+                    </span>
+                    <h3 class="text-xl font-bold text-white tracking-wide">TIER 1 <span class="text-slate-500 font-normal">— Must Attend (Highest Value)</span></h3>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Event Card -->
+                    <div class="glass-panel p-6 rounded-xl border-l-4 border-l-rose-500 hover:bg-white/[0.03] transition-colors">
+                        <div class="flex flex-col md:flex-row justify-between md:items-start gap-4">
+                            <div>
+                                <h4 class="text-lg font-bold text-white flex items-center gap-2">
+                                    DIG SOUTH Tech Summit
+                                    <span class="px-2 py-0.5 rounded bg-white/10 text-xs font-mono text-slate-300">June 11-12</span>
+                                </h4>
+                                <p class="text-sm text-slate-400 mt-1">College of Charleston, Albert Simons Center for the Arts</p>
+                                <p class="text-sm text-slate-300 mt-3">The anchor event. Density of founders, investors, and ecosystem builders makes this the highest-leverage two days. Consider the VIP-Investor badge.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Sub table -->
+                        <div class="mt-6 bg-space-900/50 rounded-lg border border-white/5 overflow-hidden">
+                            <div class="px-4 py-2 bg-white/5 border-b border-white/5 text-xs font-mono uppercase text-slate-400">Critical Summit Sessions (June 12)</div>
+                            <div class="divide-y divide-white/5 text-sm">
+                                <div class="grid grid-cols-1 md:grid-cols-[120px_1fr] p-3 hover:bg-white/5">
+                                    <div class="text-neural-purple font-mono text-xs mt-0.5">9:10–9:55am</div>
+                                    <div><strong class="text-white">Kickoff Keynote: "Wake Up and Win"</strong> — Sets energy. Introduce yourself to two people immediately.</div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-[120px_1fr] p-3 hover:bg-white/5">
+                                    <div class="text-neural-purple font-mono text-xs mt-0.5">10:40–11:10am</div>
+                                    <div><strong class="text-white">Wild Pitch Round 2</strong> — Watch OntoDrive and PatientX pitch to see how AI and matching are framed.</div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-[120px_1fr] p-3 hover:bg-white/5 bg-rose-500/5 border-l-2 border-l-rose-500">
+                                    <div class="text-rose-400 font-mono text-xs mt-0.5 font-bold">1:30–2:00pm</div>
+                                    <div><strong class="text-rose-400">"The State of Funding" (CRITICAL)</strong> — Learn the actual investment theses of local capital sources.</div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-[120px_1fr] p-3 hover:bg-white/5">
+                                    <div class="text-neural-teal font-mono text-xs mt-0.5">3:20–4:00pm</div>
+                                    <div><strong class="text-neural-teal">g/d/n/a Workshop</strong> — Highly recommended structured methodology for product-market fit.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event Card -->
+                    <div class="glass-panel p-6 rounded-xl border-l-4 border-l-rose-500 hover:bg-white/[0.03] transition-colors">
+                        <h4 class="text-lg font-bold text-white flex items-center gap-2">
+                            "Upload Charleston" Welcome Shindig
+                            <span class="px-2 py-0.5 rounded bg-white/10 text-xs font-mono text-slate-300">June 11, 5-7pm</span>
+                        </h4>
+                        <p class="text-sm text-slate-400 mt-1">Cougar Mall, College of Charleston</p>
+                        <p class="text-sm text-slate-300 mt-3">The primary unstructured networking event. High density of attendees. Have a clean 20-second pitch ready.</p>
+                    </div>
+
+                    <!-- Event Card -->
+                    <div class="glass-panel p-6 rounded-xl border-l-4 border-l-rose-500 hover:bg-white/[0.03] transition-colors">
+                        <h4 class="text-lg font-bold text-white flex items-center gap-2">
+                            SC Competes Spring Summit
+                            <span class="px-2 py-0.5 rounded bg-white/10 text-xs font-mono text-slate-300">June 8</span>
+                        </h4>
+                        <p class="text-sm text-slate-400 mt-1">Harbor Entrepreneur Center, Mount Pleasant</p>
+                        <p class="text-sm text-slate-300 mt-3">Direct domain intelligence. Meet accelerator staff, workforce development officials, and economic officers who are potential distribution partners.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tier 2 -->
+            <div>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="relative flex h-4 w-4">
+                      <span class="relative inline-flex rounded-full h-4 w-4 bg-amber-500"></span>
+                    </span>
+                    <h3 class="text-xl font-bold text-white tracking-wide">TIER 2 <span class="text-slate-500 font-normal">— High Value (Attend if Possible)</span></h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-panel p-4 rounded-lg border border-amber-500/20 hover:border-amber-500/50 transition-colors">
+                        <h4 class="font-bold text-white text-sm mb-1">DisruptHR Charleston <span class="text-xs text-slate-500 font-normal ml-2">June 8</span></h4>
+                        <p class="text-xs text-slate-400">Excellent market research territory. Listen to the problems HR professionals are actively trying to solve.</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded-lg border border-amber-500/20 hover:border-amber-500/50 transition-colors">
+                        <h4 class="font-bold text-white text-sm mb-1">Startup Grind Charleston <span class="text-xs text-slate-500 font-normal ml-2">June 8</span></h4>
+                        <p class="text-xs text-slate-400">Founder-dense, supportive environment. Good for finding early advisors or beta users.</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded-lg border border-amber-500/20 hover:border-amber-500/50 transition-colors">
+                        <h4 class="font-bold text-white text-sm mb-1">ProductTank Launch <span class="text-xs text-slate-500 font-normal ml-2">June 8</span></h4>
+                        <p class="text-xs text-slate-400">Product managers think structurally about user problems. Valuable informants for a matching app.</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded-lg border border-amber-500/20 hover:border-amber-500/50 transition-colors">
+                        <h4 class="font-bold text-white text-sm mb-1">"Think Bigger" Closing Shindig <span class="text-xs text-slate-500 font-normal ml-2">June 12</span></h4>
+                        <p class="text-xs text-slate-400">The crucial second pass for follow-ups and locking in post-event calls.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- V. Capital Map -->
+        <section id="capital" class="mb-24 reveal">
+            <h2 class="text-2xl font-semibold mb-8 flex items-center gap-3 border-b border-white/5 pb-4">
+                <span class="text-neural-purple">V.</span> Capital Map: Investors in the Room
+            </h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 11 Tribes (Highlighted) -->
+                <div class="glass-panel p-6 rounded-2xl border border-neural-blue/30 relative overflow-hidden flex flex-col h-full shadow-[0_0_20px_rgba(59,130,246,0.1)]">
+                    <div class="absolute top-0 right-0 p-3 bg-neural-blue/20 rounded-bl-xl text-xs font-mono text-neural-blue font-bold">HIGH FIT</div>
+                    <h3 class="text-xl font-bold text-white mb-2 mt-4">11 Tribes Ventures</h3>
+                    <p class="text-sm text-slate-400 mb-4 line-clamp-3">Early-stage VC firm with a $46M Fund II. Explicitly invests in founders of color, female founders, and purpose-driven entrepreneurs.</p>
+                    
+                    <div class="mt-auto space-y-3">
+                        <div class="bg-black/30 p-3 rounded-lg border border-white/5">
+                            <span class="block text-xs text-slate-500 uppercase font-mono mb-1">Check Size</span>
+                            <span class="text-sm text-white font-medium">$5K – $250K</span>
+                        </div>
+                        <div class="bg-neural-blue/10 p-3 rounded-lg border border-neural-blue/20">
+                            <span class="block text-xs text-neural-blue uppercase font-mono mb-1">Strategy</span>
+                            <span class="text-sm text-slate-300">Attend funding panel. Prepare narrative focused on founder resilience.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charleston Angel Partners -->
+                <div class="glass-panel p-6 rounded-2xl flex flex-col h-full">
+                    <div class="absolute top-0 right-0 p-3 bg-white/5 rounded-bl-xl text-xs font-mono text-slate-400 font-bold">MODERATE FIT</div>
+                    <h3 class="text-xl font-bold text-white mb-2 mt-4">Charleston Angel Partners</h3>
+                    <p class="text-sm text-slate-400 mb-4">Longest-standing angel investment group in SC. Focuses on tech-related startups at the seed/late stage.</p>
+                    
+                    <div class="mt-auto space-y-3">
+                        <div class="bg-black/30 p-3 rounded-lg border border-white/5">
+                            <span class="block text-xs text-slate-500 uppercase font-mono mb-1">Note</span>
+                            <span class="text-sm text-white font-medium">Open to regional scale-up potential.</span>
+                        </div>
+                        <div class="bg-white/5 p-3 rounded-lg border border-white/10">
+                            <span class="block text-xs text-slate-400 uppercase font-mono mb-1">Strategy</span>
+                            <span class="text-sm text-slate-300">Speak with Stephen Brown post-panel. Ask about thesis; do not cold-pitch.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HEC Accelerator -->
+                <div class="glass-panel p-6 rounded-2xl flex flex-col h-full">
+                    <div class="absolute top-0 right-0 p-3 bg-neural-teal/20 rounded-bl-xl text-xs font-mono text-neural-teal font-bold">HIGH FIT</div>
+                    <h3 class="text-xl font-bold text-white mb-2 mt-4">HEC Accelerator</h3>
+                    <p class="text-sm text-slate-400 mb-4">24-week accelerator program providing market validation and initial investment.</p>
+                    
+                    <div class="mt-auto space-y-3">
+                        <div class="bg-black/30 p-3 rounded-lg border border-white/5">
+                            <span class="block text-xs text-slate-500 uppercase font-mono mb-1">Funding</span>
+                            <span class="text-sm text-white font-medium">$10K initial investment</span>
+                        </div>
+                        <div class="bg-neural-teal/10 p-3 rounded-lg border border-neural-teal/20">
+                            <span class="block text-xs text-neural-teal uppercase font-mono mb-1">Strategy</span>
+                            <span class="text-sm text-slate-300">Connect with HEC staff directly at SC Competes on June 8.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VII. Positioning Guidance -->
+        <section class="mb-24 reveal">
+            <h2 class="text-2xl font-semibold mb-8 flex items-center gap-3 border-b border-white/5 pb-4">
+                <span class="text-neural-purple">VI.</span> Positioning Scripts
+            </h2>
+            <p class="text-slate-400 mb-6">Deliver a layered, situational response when asked, <em class="text-white">"What do you do?"</em></p>
+
+            <div class="space-y-6">
+                <!-- Script 1 -->
+                <div class="flex gap-4 p-5 rounded-xl bg-space-800 border border-white/10 group hover:border-neural-blue/30 transition-colors">
+                    <div class="mt-1 text-neural-blue"><i data-lucide="message-square"></i></div>
+                    <div>
+                        <h4 class="text-sm font-mono text-slate-500 uppercase mb-2">The 20-Second Version (Hallways / Social)</h4>
+                        <p class="text-slate-200 text-lg leading-relaxed font-light">"I'm building an AI-powered platform that connects people who are looking for education, job training, or support resources with the right opportunities for their specific situation — like a smart concierge for economic mobility."</p>
+                    </div>
+                </div>
+
+                <!-- Script 2 -->
+                <div class="flex gap-4 p-5 rounded-xl bg-space-800 border border-white/10 group hover:border-neural-purple/30 transition-colors">
+                    <div class="mt-1 text-neural-purple"><i data-lucide="mic"></i></div>
+                    <div>
+                        <h4 class="text-sm font-mono text-slate-500 uppercase mb-2">The 60-Second Version (Networking)</h4>
+                        <p class="text-slate-200 text-lg leading-relaxed font-light">"Millions of people need access to education and job training but can't navigate the fragmented landscape of options. My app uses intelligent matching to connect each person to the right opportunity for their situation. The novel part is <span class="bg-white/10 px-2 py-0.5 rounded text-white">[describe clever mechanism]</span>. We are in early development, testing the core matching logic, and I'm here to understand the broader ecosystem."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- X. Post-Event Protocol (Terminal/Stepper Style) -->
+        <section id="protocol" class="mb-24 reveal">
+            <h2 class="text-2xl font-semibold mb-8 flex items-center gap-3 border-b border-white/5 pb-4">
+                <span class="text-neural-purple">VII.</span> Post-Event Execution Protocol
+            </h2>
+            
+            <div class="relative max-w-2xl mx-auto">
+                <!-- Vertical Line -->
+                <div class="absolute left-6 top-6 bottom-6 w-px bg-gradient-to-b from-neural-blue via-neural-purple to-space-900 z-0"></div>
+
+                <!-- Step 1 -->
+                <div class="relative z-10 flex gap-6 mb-10">
+                    <div class="w-12 h-12 rounded-full bg-space-900 border-2 border-neural-blue flex items-center justify-center text-neural-blue font-bold font-mono shadow-[0_0_15px_rgba(59,130,246,0.3)] shrink-0">24H</div>
+                    <div class="pt-2">
+                        <h4 class="text-lg font-bold text-white mb-1">Initial Contact</h4>
+                        <p class="text-slate-400">Send LinkedIn requests to meaningful connections referencing your specific conversation.</p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative z-10 flex gap-6 mb-10">
+                    <div class="w-12 h-12 rounded-full bg-space-900 border-2 border-neural-purple flex items-center justify-center text-neural-purple font-bold font-mono shadow-[0_0_15px_rgba(139,92,246,0.3)] shrink-0">72H</div>
+                    <div class="pt-2">
+                        <h4 class="text-lg font-bold text-white mb-1">Follow-up Email</h4>
+                        <p class="text-slate-400">Email the 3–5 highest-priority contacts. Attach the one-pager. Request a 20-minute follow-up call.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="relative z-10 flex gap-6 mb-10">
+                    <div class="w-12 h-12 rounded-full bg-space-900 border-2 border-neural-teal flex items-center justify-center text-neural-teal font-bold font-mono shrink-0">2W</div>
+                    <div class="pt-2">
+                        <h4 class="text-lg font-bold text-white mb-1">Execute Calls</h4>
+                        <p class="text-slate-400">Execute follow-up calls. Prepare targeted questions regarding investor theses or pilot partnerships.</p>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="relative z-10 flex gap-6">
+                    <div class="w-12 h-12 rounded-full bg-space-900 border-2 border-slate-600 flex items-center justify-center text-slate-400 font-bold font-mono shrink-0">30D</div>
+                    <div class="pt-2">
+                        <h4 class="text-lg font-bold text-white mb-1">Pipeline Applications</h4>
+                        <p class="text-slate-400">Apply to the HEC Accelerator, the LinkedIn Future of Work Fund, and research the Future of Learning EdTech Fellowship.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Disclaimer Footer -->
+        <footer class="mt-32 pt-8 border-t border-white/10 text-center reveal">
+            <p class="text-xs text-slate-500 max-w-3xl mx-auto leading-relaxed">
+                <strong class="text-slate-400">Disclaimer:</strong> The EdTech/WorkTech investor market operates on the <strong class="text-neural-rose">Efficacy Reckoning</strong> standard. Investors will conduct rigorous diligence on whether the product moves the needle for real humans. At pre-launch or early MVP stage, expect that most investors will be friendly but non-committal—this is completely appropriate and expected.
+            </p>
+            <div class="mt-8 text-slate-600">
+                <i data-lucide="shield-check" class="w-6 h-6 mx-auto mb-2 opacity-50"></i>
+                <span class="font-mono text-[10px] uppercase tracking-widest">End of Briefing</span>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Scroll Animation (Intersection Observer)
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealCallback = (entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target); // Stop observing once revealed
+                }
+            });
+        };
+
+        const revealOptions = {
+            root: null,
+            rootMargin: '0px 0px -50px 0px',
+            threshold: 0.1
+        };
+
+        const revealObserver = new IntersectionObserver(revealCallback, revealOptions);
+        
+        revealElements.forEach(el => {
+            revealObserver.observe(el);
+        });
+
+        // Navbar blur effect on scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-space-900/80', 'backdrop-blur-lg');
+                navbar.classList.remove('glass-panel');
+            } else {
+                navbar.classList.remove('bg-space-900/80', 'backdrop-blur-lg');
+                navbar.classList.add('glass-panel');
+            }
+        });
+    </script>
+</body>
+</html>
